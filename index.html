@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fantasy Locker Room — Calum & Friends</title>
+
+  <!-- Libraries (UMD builds) -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/react-router-dom@6/umd/react-router-dom.development.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root{
+      --iu-crimson:#990000;
+      --iu-cream:#EEEDEB;
+      --accent:#FFD166;
+    }
+    body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: var(--iu-cream);}
+    .bg-stripes{
+      background: repeating-linear-gradient(45deg, var(--iu-crimson), var(--iu-crimson) 10px, var(--iu-cream) 10px, var(--iu-cream) 20px);
+    }
+    .head-frame { width:120px; height:120px; border-radius:999px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.04)); border:6px solid rgba(255,255,255,0.02); }
+    .card-hover{ transition: transform .18s cubic-bezier(.2,.9,.2,1), box-shadow .18s; }
+    .card-hover:hover{ transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.12); }
+    /* small responsive tweaks */
+    @media (max-width:640px){ .head-frame{width:96px;height:96px} }
+    /* subtle scrollbar */
+    ::-webkit-scrollbar{height:10px;width:10px}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#c4c4c4,#888);border-radius:999px}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/javascript">
+  const { BrowserRouter, Routes, Route, Link, useParams } = ReactRouterDOM;
+
+  /* -------------------------
+     Full rosters (from you)
+     ------------------------- */
+  const ROASTERS = [
+    { teamName: "They dont know me son", owner: "Calum and Friends",
+      players:["Joe Burrow","Jonathan Taylor","James Cook","Courtland Sutton","Ja'Marr Chase","Payne Durham","Darnell Mooney","Buccaneers D/ST","Chris Boswell","David Njoku","Rachaad White","Bills D/ST","Alexander Mattison","Drake Maye","J.J. McCarthy","Raheem Blackshear"]
+    },
+    { teamName: "BlockTruss 1k", owner: "",
+      players:["Aaron Rodgers","Rhamondre Stevenson","Zach Charbonnet","Tyreek Hill","Tee Higgins","Trey McBride","Khalil Shakir","Ravens D/ST","Chase McLaughlin","Stefon Diggs","Jalen Hurts","Geno Smith","Tyrone Tracy Jr.","Jerry Jeudy","Rome Odunze","Marvin Mims Jr."]
+    },
+    { teamName: "Osama Bin Madden", owner: "",
+      players:["Kyler Murray","Kenneth Walker III","Ameer Abdullah","Amon-Ra St. Brown","Jordan Addison","Kyle Pitts Sr.","DJ Moore","Jaguars D/ST","Nick Folk","Dallas Goedert","Nico Collins","Baker Mayfield","Jameson Williams","DeVonta Smith","Jared Goff","Braelon Allen"]
+    },
+    { teamName: "Team Aubrey Drake Graham", owner: "",
+      players:["Justin Herbert","Travis Etienne Jr.","Aaron Jones Sr.","Davante Adams","Terry McLaurin","Mark Andrews","Javonte Williams","Texans D/ST","Brandon Aubrey","Isiah Pacheco","Cole Kmet","Tank Bigsby","Tyler Allgeier","Quentin Johnston","Elijah Moore","Juwan Johnson"]
+    },
+    { teamName: "Over Dwayne Bowe", owner: "",
+      players:["Sam Darnold","Joe Mixon","Breece Hall","A.J. Brown","Keenan Allen","Noah Fant","Calvin Ridley","Broncos D/ST","Will Reichard","David Montgomery","Tyjae Spears","Jordan Love","Cade Otton","Gus Edwards","Rashid Shaheed","Tre Tucker"]
+    },
+    { teamName: "King Phil", owner: "",
+      players:["Bo Nix","Alvin Kamara","Rico Dowdle","Justin Jefferson","Puka Nacua","Dalton Schultz","Drake London","Cardinals D/ST","Joshua Karty","Evan Engram","DeAndre Hopkins","Nick Chubb","Romeo Doubs","Roschon Johnson","Jaylen Warren","Matthew Stafford"]
+    },
+    { teamName: "Waco Covid Dreams", owner: "",
+      players:["Josh Allen","Bucky Irving","Kyren Williams","Malik Nabers","Jayden Reed","Brock Bowers","Josh Downs","Dolphins D/ST","Tyler Bass","Tony Pollard","T.J. Hockenson","Brock Purdy","Chiefs D/ST","Ka'imi Fairbairn","Jalen McMillan","Chig Okonkwo"]
+    },
+    { teamName: "The Jackson ✋🏿", owner: "",
+      players:["Tua Tagovailoa","Bijan Robinson","D'Andre Swift","Marvin Harrison Jr.","Nick Westbrook-Ikhine","Pat Freiermuth","Ladd McConkey","Steelers D/ST","Jason Sanders","Lamar Jackson","Jauan Jennings","Hunter Henry","Xavier Legette","Adam Thielen","Zane Gonzalez","Bengals D/ST"]
+    },
+    { teamName: "Stroud Boys", owner: "",
+      players:["C.J. Stroud","Saquon Barkley","James Conner","Deebo Samuel","Amari Cooper","Travis Kelce","Xavier Worthy","Raiders D/ST","Jake Elliott","Christian Watson","Blake Corum","49ers D/ST","Dalton Kincaid","Kareem Hunt","Noah Gray","Russell Wilson"]
+    },
+    { teamName: "North DokaToms", owner: "",
+      players:["Mason Rudolph","Jahmyr Gibbs","Chase Brown","Garrett Wilson","Mike Evans","George Kittle","Jerome Ford","Colts D/ST","Jake Bates","Cooper Kupp","Jonathon Brooks","Chuba Hubbard","Joshua Palmer","Kirk Cousins","Jonnu Smith","Anthony Richardson Sr."]
+    },
+    { teamName: "Benny's Taco Team", owner: "",
+      players:["Jayden Daniels","Josh Jacobs","Isaac Guerendo","DK Metcalf","Brian Thomas Jr.","Jake Ferguson","De'Von Achane","Packers D/ST","Cameron Dicker","Jaylen Waddle","George Pickens","Brian Robinson Jr.","Wan'Dale Robinson","Zach Ertz","Chargers D/ST","Caleb Williams"]
+    },
+    { teamName: "Double Chunk Chocolate Henryyyy", owner: "",
+      players:["Patrick Mahomes","Derrick Henry","Patrick Taylor Jr.","Jakobi Meyers","Jaxon Smith-Njigba","Sam LaPorta","Zay Flowers","Eagles D/ST","Cairo Santos","Chris Godwin","J.K. Dobbins","Saints D/ST","Michael Pittman Jr.","Tucker Kraft","Justin Fields","Kimani Vidal"]
+    }
+  ];
+
+  /* -------------------------
+     Deterministic avatar generator
+     returns data URI of an SVG face
+     ------------------------- */
+  function hashStr(s){
+    let h=2166136261>>>0;
+    for(let i=0;i<s.length;i++){ h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; }
+    return h;
+  }
+
+  function pick(list, val){ return list[val % list.length]; }
+
+  function makeAvatarDataUri(name, idx){
+    const h = hashStr(name.toLowerCase()) + idx;
+    // skin tones, hair, eye shapes, accessories
+    const skins = ["#F1C27D","#E0AC69","#C68642","#8D5524","#FFD9B3","#F0D5B5"];
+    const hairColors = ["#1f1f1f","#2c1b10","#6b2e12","#552c6b","#2a6f97","#d97706","#3b82f6","#065f46"];
+    const bgPal = [["#ffead0","#ffd9b3"],["#ffdede","#ff9aa2"],["#dbeafe","#bfdbfe"],["#e6fffa","#bbf7d0"],["#f5f3ff","#e9d5ff"]];
+    const skin = pick(skins, h);
+    const hair = pick(hairColors, h >>> 3);
+    const bg = pick(bgPal, h >>> 5);
+    const eyeStyle = (h >>> 7) % 3; // 0 round,1 almond,2 tired
+    const mouthStyle = (h >>> 11) % 4; // 0 smile,1 smirk,2 open,3 neutral
+    const hasBeard = ((h >>> 13) % 4) === 0;
+    const hasGlasses = ((h >>> 17) % 6) === 0;
+    const hairStyle = (h >>> 19) % 5; // 0 crew,1 short,2 afro,3 long,4 mohawk
+    const initials = name.split(" ").filter(Boolean).slice(0,2).map(p=>p[0]).join("").toUpperCase() || "?";
+
+    // SVG parts (big head)
+    const svg = `
+<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'>
+  <defs>
+    <linearGradient id='g${h}' x1='0' x2='1'><stop offset='0' stop-color='${bg[0]}'/><stop offset='1' stop-color='${bg[1]}'/></linearGradient>
+  </defs>
+  <rect rx='20' width='260' height='260' fill='url(#g${h})'/>
+  <!-- big head circle -->
+  <g transform='translate(130,120)'>
+    <ellipse cx='0' cy='0' rx='82' ry='92' fill='${skin}' stroke='rgba(0,0,0,0.08)' stroke-width='2'/>
+    <!-- hair -->
+    ${ renderHair(hairStyle,hair) }
+    <!-- eyes -->
+    ${ renderEyes(eyeStyle, hasGlasses) }
+    <!-- mouth -->
+    ${ renderMouth(mouthStyle) }
+    <!-- beard -->
+    ${ hasBeard ? `<path d='M -36 38 q 36 24 72 0 q-6 28-36 34 q-30-6-36-34' fill='${shade(hair,0.2)}' opacity='0.9'/>` : '' }
+  </g>
+  <!-- initials badge -->
+  <g transform='translate(32,200)'>
+    <rect rx='10' width='76' height='28' fill='rgba(255,255,255,0.18)'/>
+    <text x='38' y='19' font-family='sans-serif' font-size='14' font-weight='700' fill='rgba(0,0,0,0.7)' text-anchor='middle'>${initials}</text>
+  </g>
+</svg>`.trim();
+
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+
+  function shade(hex, amt){
+    // simple shade function to darken hair for beard
+    hex = hex.replace("#",""); const num = parseInt(hex,16);
+    const r = Math.max(Math.min((num>>16)+Math.round(amt*256),255),0);
+    const g = Math.max(Math.min(((num>>8)&0x00FF)+Math.round(amt*256),255),0);
+    const b = Math.max(Math.min((num&0x0000FF)+Math.round(amt*256),255),0);
+    return "#" + ((1<<24) + (r<<16) + (g<<8) + b).toString(16).slice(1);
+  }
+
+  function renderHair(style, color){
+    // returns path/svg string for hair based on style index
+    switch(style){
+      case 0: // crew
+        return `<path d='M -76 -18 q 76 -88 152 0 q-36 -22 -76 -22 q-40 0 -76 22' fill='${color}' stroke='rgba(0,0,0,0.06)'/>`;
+      case 1: // short side
+        return `<path d='M -80 -10 q 80 -60 160 0 q-40 -10 -80 -20 q-40 10 -80 20' fill='${color}'/>`;
+      case 2: // afro
+        return `<ellipse cx='0' cy='-62' rx='86' ry='52' fill='${color}' stroke='rgba(0,0,0,0.06)'/>`;
+      case 3: // long
+        return `<path d='M -86 -6 q 40 -80 172 -10 q-12 40 -40 60 q-60 28 -92 0 q-36 -20 -40 -50' fill='${color}'/>`;
+      case 4: // mohawk
+        return `<path d='M -36 -86 q 36 -34 72 0 l8 48 q-52 -30 -88 -18z' fill='${color}'/>`;
+      default:
+        return `<path d='M -76 -18 q 76 -88 152 0 q-36 -22 -76 -22 q-40 0 -76 22' fill='${color}'/>`;
+    }
+  }
+
+  function renderEyes(style, withGlasses){
+    const leftX = -26, rightX = 26, y = -2;
+    let eyePaths='';
+    if(style===0){ // round
+      eyePaths += `<circle cx='${leftX}' cy='${y}' r='8' fill='#fff'/><circle cx='${rightX}' cy='${y}' r='8' fill='#fff'/>`;
+      eyePaths += `<circle cx='${leftX}' cy='${y}' r='3' fill='#2b2b2b'/><circle cx='${rightX}' cy='${y}' r='3' fill='#2b2b2b'/>`;
+    } else if(style===1){ // almond
+      eyePaths += `<ellipse cx='${leftX}' cy='${y}' rx='10' ry='6' fill='#fff'/><ellipse cx='${rightX}' cy='${y}' rx='10' ry='6' fill='#fff'/>`;
+      eyePaths += `<ellipse cx='${leftX}' cy='${y}' rx='3' ry='3' fill='#2b2b2b'/><ellipse cx='${rightX}' cy='${y}' rx='3' ry='3' fill='#2b2b2b'/>`;
+    } else { // tired
+      eyePaths += `<rect x='${leftX-10}' y='${y-4}' width='20' height='6' rx='3' fill='#fff'/><rect x='${rightX-10}' y='${y-4}' width='20' height='6' rx='3' fill='#fff'/>`;
+      eyePaths += `<circle cx='${leftX}' cy='${y}' r='2.5' fill='#2b2b2b'/><circle cx='${rightX}' cy='${y}' r='2.5' fill='#2b2b2b'/>`;
+    }
+    if(withGlasses){
+      eyePaths += `<rect x='${leftX-18}' y='${y-18}' width='36' height='28' rx='8' fill='none' stroke='rgba(0,0,0,0.18)' stroke-width='4'/>`;
+      eyePaths += `<rect x='${rightX-18}' y='${y-18}' width='36' height='28' rx='8' fill='none' stroke='rgba(0,0,0,0.18)' stroke-width='4'/>`;
+      eyePaths += `<path d='M ${leftX+18} ${y-4} H ${rightX-18}' stroke='rgba(0,0,0,0.18)' stroke-width='3'/>`;
+    }
+    return eyePaths;
+  }
+
+  function renderMouth(style){
+    // style: 0 smile,1 smirk,2 open,3 neutral
+    if(style===0) return `<path d='M -24 28 q 24 20 48 0' stroke='#8b3b2b' stroke-width='4' fill='none' stroke-linecap='round'/>`;
+    if(style===1) return `<path d='M -20 24 q 16 12 40 4' stroke='#8b3b2b' stroke-width='4' fill='none' stroke-linecap='round'/>`;
+    if(style===2) return `<ellipse cx='0' cy='30' rx='14' ry='9' fill='#8b3b2b'/>`;
+    return `<path d='M -18 28 h36' stroke='#8b3b2b' stroke-width='4' stroke-linecap='round'/>`;
+  }
+
+  /* -------------------------
+     React components & UI
+     ------------------------- */
+  function LockerCard({ team, i }){
+    return React.createElement('div',
+      { className: "card-hover rounded-xl p-4 shadow-lg bg-[var(--iu-crimson)] border-4 border-[var(--iu-cream)] transform hover:scale-105" },
+      React.createElement(Link, { to: "/team/" + encodeURIComponent(team.teamName), className: "block" },
+        React.createElement('div',{ className: "text-[var(--iu-cream)] font-extrabold text-lg truncate" }, team.teamName),
+        React.createElement('div',{ className: "text-sm text-[rgba(255,255,255,0.9)] italic mb-3" }, team.owner),
+        React.createElement('div',{ className: "mt-3 h-28 rounded-md flex items-center justify-center bg-stripes text-white text-4xl" }, "🏈")
+      )
+    );
+  }
+
+  function LockerRoom(){
+    return React.createElement('div',{ className: "min-h-screen p-6" },
+      React.createElement('header',{ className: "max-w-7xl mx-auto mb-6 flex items-center justify-between" },
+        React.createElement('div',null,
+          React.createElement('h1',{ className: "text-4xl font-extrabold text-[var(--iu-crimson)]" },"🏟 Fantasy Locker Room"),
+          React.createElement('p',{ className: "text-sm text-gray-600 mt-1" },"Indiana themed • Click a locker to open")
+        ),
+        React.createElement('div',{ className: "flex gap-3 items-center" },
+          React.createElement('div',{ className: "px-3 py-1 rounded-md bg-[var(--iu-crimson)] text-[var(--iu-cream)] font-semibold" },"IU"),
+          React.createElement('div',{ className: "px-3 py-1 rounded-md bg-[var(--iu-cream)] text-[var(--iu-crimson)] font-semibold border border-[var(--iu-crimson)]" },"Crimson & Cream")
+        )
+      ),
+      React.createElement('main',{ className: "max-w-7xl mx-auto" },
+        React.createElement('div',{ className: "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" },
+          ROASTERS.map((t,i) => React.createElement(LockerCard, { team:t, i, key:t.teamName }))
+        )
+      )
+    );
+  }
+
+  function PlayerCard({ name, idx }){
+    return React.createElement('div',{ className: "p-3 bg-white rounded-xl text-center flex flex-col items-center gap-1" },
+      React.createElement('div',{ className: "head-frame" },
+        React.createElement('img',{ src: makeAvatarDataUri(name, idx), alt:name, width:96, height:96, style:{borderRadius:999} })
+      ),
+      React.createElement('div',{ className: "font-semibold text-sm" }, name),
+      React.createElement('div',{ className: "text-xs text-gray-500" }, "")
+    );
+  }
+
+  function TeamView(){
+    const params = useParams();
+    const teamName = decodeURIComponent(params.name || "");
+    const team = ROASTERS.find(t => t.teamName === teamName);
+    if(!team){
+      return React.createElement('div',{ className: "p-6" },
+        React.createElement(Link,{ to: "/", className: "text-[var(--iu-crimson)] underline" },"⬅ Back to locker room"),
+        React.createElement('div',{ className: "mt-6 text-lg" },"Team not found")
+      );
+    }
+
+    return React.createElement('div',{ className: "min-h-screen p-6" },
+      React.createElement('div',{ className: "max-w-6xl mx-auto" },
+        React.createElement('div',{ className: "mb-4 flex items-center justify-between" },
+          React.createElement('div',null,
+            React.createElement(Link,{ to: "/", className: "text-[var(--iu-crimson)] underline" },"⬅ Back"),
+            React.createElement('h2',{ className: "text-3xl font-extrabold text-[var(--iu-crimson)] mt-2" }, team.teamName),
+            React.createElement('div',{ className: "text-sm text-gray-600 italic mt-1" }, team.owner)
+          ),
+          React.createElement('div',{ className: "text-right" },
+            React.createElement('div',{ className: "text-xs text-gray-700" },"Indiana touches"),
+            React.createElement('div',{ className: "mt-2 inline-flex items-center gap-2" },
+              React.createElement('span',{ className: "px-3 py-1 rounded-full bg-[var(--iu-crimson)] text-[var(--iu-cream)] text-xs font-semibold" },"IU"),
+              React.createElement('span',{ className: "px-3 py-1 rounded-full bg-[var(--iu-cream)] text-[var(--iu-crimson)] text-xs font-semibold border border-[var(--iu-crimson)]" },"Crimson & Cream")
+            )
+          )
+        ),
+
+        React.createElement('section',{ className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4" },
+          team.players.map((p, idx) => React.createElement(PlayerCard, { name:p, idx }))
+        ),
+
+        React.createElement('div',{ className: "mt-8 text-sm text-gray-600" },
+          "Tip: these are stylized big-head cartoon faces generated client-side from each player's name. If you'd like ultra-detailed hand-drawn caricatures of real players, I can produce a full set of images and provide the ZIP + exact steps to replace these SVGs."
+        )
+      )
+    );
+  }
+
+  function App(){
+    return React.createElement(BrowserRouter, null,
+      React.createElement(Routes, null,
+        React.createElement(Route, { path:"/", element: React.createElement(LockerRoom) }),
+        React.createElement(Route, { path:"/team/:name", element: React.createElement(TeamView) })
+      )
+    );
+  }
+
+  // mount
+  const root = ReactDOM.createRoot(document.getElementById("root"));
+  root.render(React.createElement(App));
+  </script>
+</body>
+</html>
